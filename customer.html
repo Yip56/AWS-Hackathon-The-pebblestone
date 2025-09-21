@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Real Estate Finder</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      background: #ffbb0114;
+      padding-top: 60px; /* space for navbar */
+    }
+    /* Navbar */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 60px;
+      background: #007bff;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .navbar h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+    .navbar button {
+      background: #dc3545;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .navbar button:hover {
+      background: #b52a37;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+    }
+    .form-box {
+      max-width: 500px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+      color: #444;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button.search {
+      width: 100%;
+      margin-top: 15px;
+      padding: 12px;
+      background: #28a745;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button.search:hover {
+      background: #218838;
+    }
+    #results {
+      margin-top: 30px;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .property {
+      background: #fff;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 15px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+    .property strong {
+      font-size: 18px;
+      color: #007bff;
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <h2>🏡 Real Estate Finder (Customer)</h2>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <h1>Find Your Dream Property</h1>
+
+  <div class="form-box">
+    <label>User ID:</label>
+    <input type="text" id="userId" placeholder="e.g., user123">
+
+    <label>Location:</label>
+    <input type="text" id="location" placeholder="e.g., Kuala Lumpur">
+
+    <label>Budget:</label>
+    <input type="number" id="budget" placeholder="e.g., 500000">
+
+    <label>Preference:</label>
+    <input type="text" id="preference" placeholder="e.g., pet-friendly">
+
+    <button class="search" onclick="searchProperties()">🔍 Search Properties</button>
+  </div>
+
+  <div id="results"></div>
+
+  <script>
+    function logout() {
+      localStorage.clear();
+      window.location.href = "index.html";
+    }
+
+    async function searchProperties() {
+      const userId = document.getElementById('userId').value || 'anonymous';
+      const location = document.getElementById('location').value;
+      const budget = document.getElementById('budget').value;
+      const preference = document.getElementById('preference').value;
+
+      const response = await fetch(
+        "https://cu1qg6pxaj.execute-api.ap-southeast-1.amazonaws.com/find-property",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId, location, budget, preference })
+        }
+      );
+
+      const data = await response.json();
+      const resultsDiv = document.getElementById('results');
+      resultsDiv.innerHTML = "";
+
+      if (!data.properties || data.properties.length === 0) {
+        resultsDiv.innerHTML = "<p style='text-align:center;'>❌ No properties found.</p>";
+      } else {
+        data.properties.forEach(p => {
+          resultsDiv.innerHTML += `
+            <div class="property">
+              <strong>${p.name}</strong><br>
+              📍 Location: ${p.location}<br>
+              💰 Price: RM ${p.price}<br>
+              ⭐ Features: ${p.features}
+            </div>
+          `;
+        });
+      }
+    }
+  </script>
+</body>
+</html>
